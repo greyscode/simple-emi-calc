@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EMI Calc</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="atmosphere" aria-hidden="true"></div>
+
+    <main class="app">
+      <div class="sticky-top">
+        <header class="brand">
+          <p class="brand-name">EMI Calc</p>
+          <p class="brand-tagline">Monthly loan payments, figured in seconds.</p>
+        </header>
+
+        <section class="workspace" aria-label="EMI calculator">
+          <form class="inputs" id="emi-form" novalidate>
+          <label class="field">
+            <span class="field-label">Loan amount</span>
+            <div class="field-control">
+              <span class="prefix" aria-hidden="true">₹</span>
+              <input
+                id="principal"
+                name="principal"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                value="20,00,000"
+                required
+              />
+            </div>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Interest rate</span>
+            <div class="field-control">
+              <input
+                id="rate"
+                name="rate"
+                type="number"
+                inputmode="decimal"
+                min="0.1"
+                max="50"
+                step="0.05"
+                value="8.5"
+                required
+              />
+              <span class="suffix" aria-hidden="true">% p.a.</span>
+            </div>
+          </label>
+
+          <div class="field">
+            <div class="field-heading">
+              <span class="field-label">Tenure</span>
+              <div class="tenure-toggle" role="group" aria-label="Tenure unit">
+                <button type="button" class="toggle-btn is-active" data-unit="years">
+                  Years
+                </button>
+                <button type="button" class="toggle-btn" data-unit="months">
+                  Months
+                </button>
+              </div>
+            </div>
+            <div class="field-control">
+              <input
+                id="tenure"
+                name="tenure"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                step="1"
+                value="5"
+                required
+              />
+              <span class="suffix" id="tenure-suffix" aria-hidden="true">years</span>
+            </div>
+          </div>
+        </form>
+
+        <aside class="results" aria-live="polite">
+          <div class="result-hero">
+            <p class="result-label">Monthly EMI</p>
+            <p class="result-emi" id="emi-value">₹0</p>
+          </div>
+
+          <dl class="result-meta">
+            <div>
+              <dt>Principal</dt>
+              <dd id="principal-value">₹0</dd>
+            </div>
+            <div>
+              <dt>Total interest</dt>
+              <dd id="interest-value">₹0</dd>
+            </div>
+            <div>
+              <dt>Interest saved</dt>
+              <dd id="saved-value">₹0</dd>
+            </div>
+            <div>
+              <dt>Total payment</dt>
+              <dd id="total-value">₹0</dd>
+            </div>
+          </dl>
+
+          <div class="breakdown" aria-hidden="true">
+            <div class="breakdown-track">
+              <span class="bar-principal" id="bar-principal"></span>
+              <span class="bar-interest" id="bar-interest"></span>
+            </div>
+            <div class="breakdown-legend">
+              <span><i class="dot principal"></i> Principal</span>
+              <span><i class="dot interest"></i> Interest</span>
+            </div>
+          </div>
+        </aside>
+        </section>
+      </div>
+
+      <section class="schedule" aria-label="Month-wise payment schedule">
+        <div class="schedule-header">
+          <div>
+            <h2 class="schedule-title">Month-wise breakdown</h2>
+            <p class="schedule-hint">
+              Edit Paid to compare against the original schedule. Δ columns show the shift from your custom payments.
+            </p>
+          </div>
+          <button type="button" class="reset-btn" id="reset-payments">
+            Reset payments
+          </button>
+        </div>
+
+        <div class="schedule-table-wrap">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Opening</th>
+                <th scope="col">Paid</th>
+                <th scope="col">Interest</th>
+                <th scope="col">Δ Interest</th>
+                <th scope="col">Orig. principal</th>
+                <th scope="col">Adj. principal</th>
+                <th scope="col">Δ Principal</th>
+                <th scope="col">Closing</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
