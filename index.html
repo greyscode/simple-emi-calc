@@ -3,22 +3,50 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>EMI Calc</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="atmosphere" aria-hidden="true"></div>
-
     <main class="app">
       <div class="sticky-top">
         <header class="brand">
-          <p class="brand-name">EMI Calc</p>
+          <div class="brand-row">
+            <p class="brand-name">EMI Calc</p>
+            <div
+              class="segmented segmented-three"
+              id="theme-toggle"
+              role="group"
+              aria-label="Appearance"
+              data-active="auto"
+            >
+              <span class="segmented-thumb" aria-hidden="true"></span>
+              <button
+                type="button"
+                class="toggle-btn"
+                data-theme="light"
+                aria-pressed="false"
+              >
+                Light
+              </button>
+              <button
+                type="button"
+                class="toggle-btn"
+                data-theme="dark"
+                aria-pressed="false"
+              >
+                Dark
+              </button>
+              <button
+                type="button"
+                class="toggle-btn is-active"
+                data-theme="auto"
+                aria-pressed="true"
+              >
+                Auto
+              </button>
+            </div>
+          </div>
           <p class="brand-tagline">Monthly loan payments, figured in seconds.</p>
         </header>
 
@@ -61,11 +89,28 @@
           <div class="field">
             <div class="field-heading">
               <span class="field-label">Tenure</span>
-              <div class="tenure-toggle" role="group" aria-label="Tenure unit">
-                <button type="button" class="toggle-btn is-active" data-unit="years">
+              <div
+                class="segmented"
+                id="tenure-toggle"
+                role="group"
+                aria-label="Tenure unit"
+                data-active="years"
+              >
+                <span class="segmented-thumb" aria-hidden="true"></span>
+                <button
+                  type="button"
+                  class="toggle-btn is-active"
+                  data-unit="years"
+                  aria-pressed="true"
+                >
                   Years
                 </button>
-                <button type="button" class="toggle-btn" data-unit="months">
+                <button
+                  type="button"
+                  class="toggle-btn"
+                  data-unit="months"
+                  aria-pressed="false"
+                >
                   Months
                 </button>
               </div>
@@ -103,7 +148,7 @@
             </div>
             <div>
               <dt>Interest saved</dt>
-              <dd id="saved-value">₹0</dd>
+              <dd id="saved-value" class="saved-value">₹0</dd>
             </div>
             <div>
               <dt>Total payment</dt>

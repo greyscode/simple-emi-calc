@@ -13,7 +13,10 @@ const principalInput = document.getElementById("principal");
 const rateInput = document.getElementById("rate");
 const tenureInput = document.getElementById("tenure");
 const tenureSuffix = document.getElementById("tenure-suffix");
-const toggleButtons = document.querySelectorAll(".toggle-btn");
+const tenureToggle = document.getElementById("tenure-toggle");
+const toggleButtons = tenureToggle.querySelectorAll(".toggle-btn");
+const themeToggle = document.getElementById("theme-toggle");
+const themeButtons = themeToggle.querySelectorAll(".toggle-btn");
 const scheduleBody = document.getElementById("schedule-body");
 const resetPaymentsBtn = document.getElementById("reset-payments");
 
@@ -46,7 +49,7 @@ function formatAmount(value) {
   return amountFormat.format(Math.trunc(value));
 }
 
-function formatDelta(value) {
+function formatDelta(value, positiveIsGood = false) {
   const rounded = Math.round(value);
   if (!Number.isFinite(rounded) || rounded === 0) {
     return { text: "₹0", className: "delta is-zero" };
@@ -54,10 +57,16 @@ function formatDelta(value) {
 
   const absolute = currency.format(Math.abs(rounded));
   if (rounded < 0) {
-    return { text: `−${absolute}`, className: "delta is-down" };
+    return {
+      text: `−${absolute}`,
+      className: positiveIsGood ? "delta is-bad" : "delta is-down",
+    };
   }
 
-  return { text: `+${absolute}`, className: "delta is-up" };
+  return {
+    text: `+${absolute}`,
+    className: positiveIsGood ? "delta is-good" : "delta is-up",
+  };
 }
 
 function withOriginalComparison(adjustedRows, originalRows) {
@@ -173,13 +182,6 @@ function buildSchedule(principal, annualRate, plannedMonths, overrides) {
   return { rows, scheduledEmi };
 }
 
-function flashEmi() {
-  emiValue.classList.remove("is-updating");
-  void emiValue.offsetWidth;
-  emiValue.classList.add("is-updating");
-  window.setTimeout(() => emiValue.classList.remove("is-updating"), 220);
-}
-
 function getLoanInputs() {
   const principal = parseAmount(principalInput.value);
   const rate = toNumber(rateInput.value);
@@ -198,7 +200,8 @@ function renderSchedule(rows, focusMonth, focusDigitsBeforeCursor = null) {
     if (row.isPayoff) tr.classList.add("is-payoff");
 
     const interestDelta = formatDelta(row.deltaInterest);
-    const principalDelta = formatDelta(row.deltaPrincipal);
+    // Extra principal paid is good news, so it gets the positive colour.
+    const principalDelta = formatDelta(row.deltaPrincipal, true);
 
     tr.innerHTML = `
       <td>${row.month}</td>
@@ -291,7 +294,6 @@ function updateResults(options = {}) {
   );
   const interestSaved = originalInterest - totalInterest;
 
-  flashEmi();
   emiValue.textContent = currency.format(Math.round(adjusted.scheduledEmi));
   principalValue.textContent = currency.format(Math.round(principal));
   interestValue.textContent = currency.format(Math.round(totalInterest));
@@ -312,8 +314,11 @@ function setTenureUnit(unit) {
   tenureInput.min = "1";
   tenureInput.max = unit === "years" ? "40" : "480";
 
+  tenureToggle.dataset.active = unit;
   toggleButtons.forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.unit === unit);
+    const isActive = button.dataset.unit === unit;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
   });
 
   updateResults({ resetOverrides: true });
@@ -384,5 +389,35 @@ resetPaymentsBtn.addEventListener("click", () => {
   paymentOverrides = {};
   updateResults();
 });
+
+function setTheme(theme) {
+  const valid = theme === "light" || theme === "dark" ? theme : "auto";
+  document.documentElement.dataset.theme = valid;
+  themeToggle.dataset.active = valid;
+  themeButtons.forEach((button) => {
+    const isActive = button.dataset.theme === valid;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+  try {
+    localStorage.setItem("emi-theme", valid);
+  } catch {
+    // Ignore storage errors in restricted contexts.
+  }
+}
+
+themeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    setTheme(button.dataset.theme);
+  });
+});
+
+let savedTheme = "auto";
+try {
+  savedTheme = localStorage.getItem("emi-theme") || "auto";
+} catch {
+  savedTheme = "auto";
+}
+setTheme(savedTheme);
 
 setTenureUnit("years");
