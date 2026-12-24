@@ -711,8 +711,6 @@ input {
   padding: 0.55rem 0.5rem;
   text-align: right;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   vertical-align: middle;
 }
 
@@ -925,10 +923,22 @@ input {
   .schedule-table-wrap {
     height: min(72vh, 640px);
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .schedule-table {
-    min-width: 820px;
+    table-layout: auto;
+    min-width: 880px;
+  }
+
+  .schedule-table th,
+  .schedule-table td {
+    width: auto;
+  }
+
+  .schedule-table th:nth-child(3),
+  .schedule-table td:nth-child(3) {
+    min-width: 7.5rem;
   }
 }
 
