@@ -28,10 +28,56 @@ const totalValue = document.getElementById("total-value");
 const barPrincipal = document.getElementById("bar-principal");
 const barInterest = document.getElementById("bar-interest");
 
+const STATE_KEY = "emi-calc-state";
+
 let tenureUnit = "years";
 /** @type {Record<number, number>} Custom paid amounts keyed by month number */
 let paymentOverrides = {};
-let lastLoanKey = "";
+let lastLoanKey = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveState() {
+  const state = {
+    principal: principalInput.value,
+    rate: rateInput.value,
+    tenure: tenureInput.value,
+    unit: tenureUnit,
+    overrides: paymentOverrides,
+  };
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Storage is full or blocked; the calculator still works without it.
+  }
+}
+
+function sanitizeOverrides(raw) {
+  const clean = {};
+  if (!raw || typeof raw !== "object") return clean;
+
+  Object.entries(raw).forEach(([key, value]) => {
+    const month = Number(key);
+    const amount = Number(value);
+    if (
+      Number.isInteger(month) &&
+      month > 0 &&
+      Number.isFinite(amount) &&
+      amount >= 0
+    ) {
+      clean[month] = amount;
+    }
+  });
+
+  return clean;
+}
 
 function toNumber(value) {
   const n = Number(value);
@@ -254,6 +300,13 @@ function updateResults(options = {}) {
   } = options;
   const { principal, rate, tenure, months } = getLoanInputs();
 
+  const loanKey = `${principal}|${rate}|${months}`;
+  if (resetOverrides || (lastLoanKey !== null && loanKey !== lastLoanKey)) {
+    paymentOverrides = {};
+  }
+  lastLoanKey = loanKey;
+  saveState();
+
   if (
     !Number.isFinite(principal) ||
     !Number.isFinite(rate) ||
@@ -274,12 +327,6 @@ function updateResults(options = {}) {
     barInterest.style.width = "0%";
     scheduleBody.replaceChildren();
     return;
-  }
-
-  const loanKey = `${principal}|${rate}|${months}`;
-  if (resetOverrides || loanKey !== lastLoanKey) {
-    paymentOverrides = {};
-    lastLoanKey = loanKey;
   }
 
   const original = buildSchedule(principal, rate, months, {});
@@ -308,7 +355,7 @@ function updateResults(options = {}) {
   renderSchedule(rows, focusMonth, focusDigitsBeforeCursor);
 }
 
-function setTenureUnit(unit) {
+function setTenureUnit(unit, { keepOverrides = false } = {}) {
   tenureUnit = unit;
   tenureSuffix.textContent = unit;
   tenureInput.min = "1";
@@ -321,7 +368,7 @@ function setTenureUnit(unit) {
     button.setAttribute("aria-pressed", String(isActive));
   });
 
-  updateResults({ resetOverrides: true });
+  updateResults({ resetOverrides: !keepOverrides });
 }
 
 toggleButtons.forEach((button) => {
@@ -363,6 +410,7 @@ scheduleBody.addEventListener("input", (event) => {
   if (!digits) {
     delete paymentOverrides[month];
     input.value = "";
+    saveState();
     return;
   }
 
@@ -420,4 +468,14 @@ try {
 }
 setTheme(savedTheme);
 
-setTenureUnit("years");
+const saved = loadState();
+if (saved) {
+  if (typeof saved.principal === "string") principalInput.value = saved.principal;
+  if (typeof saved.rate === "string") rateInput.value = saved.rate;
+  if (typeof saved.tenure === "string") tenureInput.value = saved.tenure;
+  paymentOverrides = sanitizeOverrides(saved.overrides);
+}
+
+setTenureUnit(saved?.unit === "months" ? "months" : "years", {
+  keepOverrides: true,
+});
