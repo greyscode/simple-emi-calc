@@ -178,9 +178,49 @@
               Edit Paid to compare against the original schedule. Δ columns show the shift from your custom payments.
             </p>
           </div>
-          <button type="button" class="reset-btn" id="reset-payments">
-            Reset payments
-          </button>
+          <div class="menu" id="actions-menu">
+            <button
+              type="button"
+              class="reset-btn menu-trigger"
+              id="actions-trigger"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="actions-dropdown"
+            >
+              <span>Reset</span>
+              <svg
+                class="menu-chevron"
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M2.5 4.25L6 7.75L9.5 4.25"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+
+            <div class="menu-popover" id="actions-dropdown" role="menu" hidden>
+              <button type="button" class="menu-item" id="reset-payments" role="menuitem">
+                Reset payments
+              </button>
+              <div class="menu-divider" role="separator"></div>
+              <button
+                type="button"
+                class="menu-item is-destructive"
+                id="clear-storage"
+                role="menuitem"
+              >
+                Clear saved data
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="schedule-table-wrap">

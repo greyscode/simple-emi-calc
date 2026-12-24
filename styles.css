@@ -558,6 +558,108 @@ input {
   box-shadow: 0 0 0 4px var(--accent-ring);
 }
 
+.menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.menu-chevron {
+  transition: transform 200ms var(--ease-out);
+}
+
+.menu.is-open .menu-chevron {
+  transform: rotate(180deg);
+}
+
+.menu-popover {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 20;
+  min-width: 11.5rem;
+  padding: 0.3rem;
+  background: var(--material-thick);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--material-edge);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  transform-origin: top right;
+  animation: menu-pop 180ms var(--ease-out) both;
+}
+
+.menu-popover[hidden] {
+  display: none;
+}
+
+@keyframes menu-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  color: var(--label);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 100ms ease-out, transform 100ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-item:hover {
+  background: var(--fill);
+}
+
+.menu-item:active {
+  transform: scale(0.98);
+}
+
+.menu-item:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.menu-item.is-destructive {
+  color: #d70015;
+}
+
+:root[data-theme="dark"] .menu-item.is-destructive {
+  color: #ff453a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .menu-item.is-destructive,
+  :root:not([data-theme]) .menu-item.is-destructive {
+    color: #ff453a;
+  }
+}
+
+.menu-divider {
+  height: 1px;
+  margin: 0.25rem 0.35rem;
+  background: var(--separator);
+}
+
 .schedule-table-wrap {
   flex: 1 1 auto;
   min-height: 0;

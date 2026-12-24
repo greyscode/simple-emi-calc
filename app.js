@@ -18,7 +18,11 @@ const toggleButtons = tenureToggle.querySelectorAll(".toggle-btn");
 const themeToggle = document.getElementById("theme-toggle");
 const themeButtons = themeToggle.querySelectorAll(".toggle-btn");
 const scheduleBody = document.getElementById("schedule-body");
+const actionsMenu = document.getElementById("actions-menu");
+const actionsTrigger = document.getElementById("actions-trigger");
+const actionsDropdown = document.getElementById("actions-dropdown");
 const resetPaymentsBtn = document.getElementById("reset-payments");
+const clearStorageBtn = document.getElementById("clear-storage");
 
 const emiValue = document.getElementById("emi-value");
 const principalValue = document.getElementById("principal-value");
@@ -433,9 +437,48 @@ scheduleBody.addEventListener("focusout", (event) => {
   }
 });
 
+function setMenuOpen(open) {
+  actionsMenu.classList.toggle("is-open", open);
+  actionsTrigger.setAttribute("aria-expanded", String(open));
+  actionsDropdown.hidden = !open;
+}
+
+actionsTrigger.addEventListener("click", (event) => {
+  event.stopPropagation();
+  setMenuOpen(actionsDropdown.hidden);
+});
+
+document.addEventListener("click", (event) => {
+  if (!actionsMenu.contains(event.target)) {
+    setMenuOpen(false);
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !actionsDropdown.hidden) {
+    setMenuOpen(false);
+    actionsTrigger.focus();
+  }
+});
+
 resetPaymentsBtn.addEventListener("click", () => {
   paymentOverrides = {};
   updateResults();
+  setMenuOpen(false);
+});
+
+clearStorageBtn.addEventListener("click", () => {
+  paymentOverrides = {};
+  principalInput.value = "20,00,000";
+  rateInput.value = "8.5";
+  tenureInput.value = "5";
+  setTenureUnit("years");
+  try {
+    localStorage.removeItem(STATE_KEY);
+  } catch {
+    // Ignore storage errors in restricted contexts.
+  }
+  setMenuOpen(false);
 });
 
 function setTheme(theme) {
