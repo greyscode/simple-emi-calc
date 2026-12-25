@@ -157,8 +157,11 @@ input {
 
 .sticky-top {
   align-self: start;
+  height: 100%;
   max-height: 100%;
   overflow: auto;
+  display: flex;
+  flex-direction: column;
   padding: 2px;
   margin: -2px;
   scrollbar-width: none;
@@ -188,6 +191,21 @@ input {
   gap: 0.75rem;
 }
 
+.brand-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.brand-icon {
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
 .brand-name,
 .schedule-title {
   margin: 0;
@@ -205,6 +223,24 @@ input {
   font-size: 0.9375rem;
   line-height: 1.4;
   letter-spacing: -0.009em;
+  color: var(--label-2);
+}
+
+.icon-attribution-wrap {
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding: 0.75rem 0.25rem 0.25rem;
+}
+
+.icon-attribution {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--label-3);
+  text-decoration-color: currentColor;
+  text-underline-offset: 2px;
+}
+
+.icon-attribution:hover {
   color: var(--label-2);
 }
 
@@ -912,6 +948,7 @@ input {
   }
 
   .sticky-top {
+    height: auto;
     max-height: none;
     overflow: visible;
   }
